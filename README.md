@@ -1,73 +1,81 @@
-# React + TypeScript + Vite
+# MJML Go Template Previewer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+![App Screenshot](screenshot.png)
 
-Currently, two official plugins are available:
+A lightweight, client-side web application for previewing MJML templates with embedded Go template syntax. This tool allows you to instantly visualize how your MJML email templates will render with dynamic content from Go templates.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Key Features
 
-## React Compiler
+- **Real-time Preview**: See changes instantly as you edit your MJML and template parameters
+- **Client-Side Processing**: All rendering happens in your browser (no server required)
+- **Go Template Support**: Full compatibility with Go's `text/template` syntax
+- **YAML Parameter Input**: Clean parameter configuration using YAML format
+- **WASM-Powered**: Uses Go compiled to WebAssembly for reliable MJML rendering
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## How It Works
 
-## Expanding the ESLint configuration
+1. **Write MJML**: Enter your MJML code in the top editor (with Go template placeholders like `{{ .WelcomeText }}`)
+2. **Define Parameters**: Provide template values in YAML format in the bottom editor
+3. **Build Preview**: Click "Build!" to render the final HTML output
+4. **See Result**: View the fully rendered email template in the preview pane
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Example Workflow
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### 1. MJML Template
+```mjml
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-image width="100px" src="/assets/img/logo-small.png"></mj-image>
+        <mj-divider border-color="#F45E43"></mj-divider>
+        <mj-text font-size="20px" color="#F45E43" font-family="helvetica">{{ .WelcomeText }}</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### 2. YAML Parameters
+```yaml
+WelcomeText: Hello, world!
 ```
+
+### 3. Result
+The preview pane shows:
+- Your logo image
+- A red divider line
+- "Hello, world!" text in red (F45E43) with Helvetica font
+
+## Technical Implementation
+
+The application uses WebAssembly to run Go code directly in the browser:
+
+```go
+// Core processing flow:
+1. Parse YAML parameters into map[string]any
+2. Convert MJML to HTML using gomjml library
+3. Parse resulting HTML as Go template
+4. Execute template with provided parameters
+5. Return final HTML to browser
+```
+
+Key libraries used:
+- [`gomjml`](https://github.com/preslavrachev/gomjml) - MJML to HTML converter
+- Go's standard `html/template` - For template execution
+
+## Usage Notes
+
+- **All processing happens client-side** - Your MJML code and parameters never leave your browser
+- **No external dependencies** - Works completely offline once loaded
+- **Template errors** will be shown in the alert
+
+## Limitations
+
+- Only supports standard MJML components (no custom MJML extensions)
+- Complex Go template logic may have performance implications
+- Preview doesn't simulate email client rendering quirks (use for content verification only)
+
+---
+
+*This tool is designed for email template developers working with MJML and Go templates. All processing occurs in your browser for maximum security and privacy.*

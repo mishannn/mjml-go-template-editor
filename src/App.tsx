@@ -6,7 +6,7 @@ const SAVED_CODE_KEY = 'savedCode'
 const SAVED_PARAMS_KEY = 'savedParams'
 
 const go = new window.Go();
-WebAssembly.instantiateStreaming(fetch("/main.wasm"), go.importObject)
+WebAssembly.instantiateStreaming(fetch("/mjml-go-template-editor/main.wasm"), go.importObject)
   .then((result) => {
     go.run(result.instance);
   })
