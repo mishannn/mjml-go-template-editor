@@ -1,81 +1,183 @@
-# MJML Go Template Previewer
+<div align="center">
+  <img src="public/favicon.svg" width="72" height="72" alt="Go Template Studio logo" />
+  <h1>Go Template Studio</h1>
+  <p><strong>HTML &amp; MJML email templates with Go templates, Markdown and live preview — entirely in your browser.</strong></p>
+  <p>
+    <img alt="Go" src="https://img.shields.io/badge/Go-1.25+-00ADD8?style=flat-square&logo=go&logoColor=white" />
+    <img alt="WebAssembly" src="https://img.shields.io/badge/WASM-client--side-654FF0?style=flat-square&logo=webassembly&logoColor=white" />
+    <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=0B1117" />
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" />
+    <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-CSS%204-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
+  </p>
+</div>
 
-![App Screenshot](screenshot.png)
-
-A lightweight, client-side web application for previewing MJML templates with embedded Go template syntax. This tool allows you to instantly visualize how your MJML email templates will render with dynamic content from Go templates.
-
-## Key Features
-
-- **Real-time Preview**: See changes instantly as you edit your MJML and template parameters
-- **Client-Side Processing**: All rendering happens in your browser (no server required)
-- **Go Template Support**: Full compatibility with Go's `text/template` syntax
-- **YAML Parameter Input**: Clean parameter configuration using YAML format
-- **WASM-Powered**: Uses Go compiled to WebAssembly for reliable MJML rendering
-
-## How It Works
-
-1. **Write MJML**: Enter your MJML code in the top editor (with Go template placeholders like `{{ .WelcomeText }}`)
-2. **Define Parameters**: Provide template values in YAML format in the bottom editor
-3. **Build Preview**: Click "Build!" to render the final HTML output
-4. **See Result**: View the fully rendered email template in the preview pane
-
-## Example Workflow
-
-### 1. MJML Template
-```mjml
-<mjml>
-  <mj-body>
-    <mj-section>
-      <mj-column>
-        <mj-image width="100px" src="/assets/img/logo-small.png"></mj-image>
-        <mj-divider border-color="#F45E43"></mj-divider>
-        <mj-text font-size="20px" color="#F45E43" font-family="helvetica">{{ .WelcomeText }}</mj-text>
-      </mj-column>
-    </mj-section>
-  </mj-body>
-</mjml>
-```
-
-### 2. YAML Parameters
-```yaml
-WelcomeText: Hello, world!
-```
-
-### 3. Result
-The preview pane shows:
-- Your logo image
-- A red divider line
-- "Hello, world!" text in red (F45E43) with Helvetica font
-
-## Technical Implementation
-
-The application uses WebAssembly to run Go code directly in the browser:
-
-```go
-// Core processing flow:
-1. Parse YAML parameters into map[string]any
-2. Convert MJML to HTML using gomjml library
-3. Parse resulting HTML as Go template
-4. Execute template with provided parameters
-5. Return final HTML to browser
-```
-
-Key libraries used:
-- [`gomjml`](https://github.com/preslavrachev/gomjml) - MJML to HTML converter
-- Go's standard `html/template` - For template execution
-
-## Usage Notes
-
-- **All processing happens client-side** - Your MJML code and parameters never leave your browser
-- **No external dependencies** - Works completely offline once loaded
-- **Template errors** will be shown in the alert
-
-## Limitations
-
-- Only supports standard MJML components (no custom MJML extensions)
-- Complex Go template logic may have performance implications
-- Preview doesn't simulate email client rendering quirks (use for content verification only)
+<p align="center">
+  <img src="screenshot.png" alt="Go Template Studio screenshot" width="100%" />
+</p>
 
 ---
 
-*This tool is designed for email template developers working with MJML and Go templates. All processing occurs in your browser for maximum security and privacy.*
+**Go Template Studio** is a lightweight, client-side playground for writing and previewing email templates. Author **HTML** (default) or **MJML**, use Go's `html/template` syntax, render Markdown blocks with `{{ markdown .Body }}`, edit parameters with a schema-aware builder, and inspect the result at desktop, tablet and mobile widths — all without a backend.
+
+## ✨ Features
+
+| | |
+|---|---|
+| 📄 **HTML first** | HTML is the default template language; switch to MJML with one click. |
+| 🧩 **Go templates** | Full `html/template` syntax with `missingkey=error` and a built-in `markdown` function. |
+| 📝 **Markdown blocks** | `{{ markdown .Body }}` renders GFM/CommonMark via goldmark — safely, with raw HTML omitted and dangerous URLs stripped. |
+| 🛠 **Smart parameter builder** | Parameters are extracted from the template using Go's `text/template/parse` AST — including nested objects, arrays, `with`, `range`, variables and `index`. |
+| 🔄 **Builder ⇄ YAML sync** | YAML is parsed, validated and generated by Go (`yaml.v3`), so form controls and the YAML editor always stay in sync. |
+| 💻 **CodeMirror editor** | Syntax highlighting for HTML, MJML/XML and YAML with line numbers, search, autocomplete, bracket matching and dark/light themes. |
+| 👁 **Live preview** | Debounced auto-build or manual build with `Ctrl/Cmd + Enter`, desktop/tablet/mobile viewports, generated HTML view, copy, download and open-in-tab. |
+| 📱 **Responsive UI** | shadcn/ui-style components built with Tailwind CSS and Radix UI. On mobile the workspace becomes Code / Parameters / Preview tabs. |
+| 💾 **Local drafts** | Template, parameters, theme and auto-build preference are persisted per template type in `localStorage`. |
+
+## 🚀 Quick Start
+
+```bash
+# install dependencies
+npm install
+
+# start the dev server
+npm run dev
+```
+
+The dev server runs at:
+
+```text
+http://localhost:5173/mjml-go-template-editor/
+```
+
+### Build for production
+
+```bash
+npm run build   # compiles Go → WASM and builds the app into docs/
+```
+
+The production site is written to `docs/` and ready to publish with GitHub Pages.
+
+### Quality checks
+
+```bash
+npm run lint    # ESLint
+go test ./...   # Go unit tests (Markdown, builds, template AST extraction, YAML)
+```
+
+## 🧭 How It Works
+
+1. **Write a template** — HTML (default) or MJML with Go template placeholders such as `{{ .Name }}`.
+2. **Add Markdown** — use `{{ markdown .Body }}` anywhere in the template; the rendered HTML is trusted `template.HTML`.
+3. **Edit parameters** — use the **Builder** tab to edit fields discovered from the Go AST, or edit YAML directly in the **YAML** tab.
+4. **Build & inspect** — auto-build updates the preview as you type, or press **Build** / `Ctrl+Enter`. Check the email preview or the generated HTML at desktop, tablet and mobile widths.
+
+## 🧪 Example
+
+### HTML template
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{ .Subject }}</title>
+  </head>
+  <body style="font-family: sans-serif; color: #18181b;">
+    <h1>Welcome aboard, {{ .Name }}!</h1>
+    <div>{{ markdown .Body }}</div>
+    <a href="{{ .CtaUrl }}">{{ .CtaLabel }}</a>
+  </body>
+</html>
+```
+
+### YAML parameters
+
+```yaml
+Subject: Welcome to Acme Studio
+Name: Alex
+CtaLabel: Open your dashboard
+CtaUrl: https://example.com/dashboard
+Body: |
+  Thanks for joining **Acme Studio**. Here is what happens next:
+
+  - Build your first template
+  - Preview it on any device
+  - Ship emails with confidence
+```
+
+### Nested parameters and loops
+
+The parameter builder understands nested Go template expressions as well:
+
+```html
+{{ with .User }}
+  <p>Hi {{ .Name }}!</p>
+{{ end }}
+
+{{ range $i, $item := .Items }}
+  <li>{{ $item.Title }}</li>
+{{ end }}
+```
+
+The Builder will show `User.Name` as a nested object and `Items[].Title` as a list of objects with add/remove controls. YAML-only keys also appear in the Builder with an `extra` badge.
+
+## 🧱 Tech Stack
+
+| Layer | Tools |
+|---|---|
+| **Runtime** | Go compiled to WebAssembly (`syscall/js`), `html/template`, `text/template/parse` |
+| **Rendering** | [`gomjml`](https://github.com/preslavrachev/gomjml) for MJML → HTML, [`goldmark`](https://github.com/yuin/goldmark) for Markdown, `yaml.v3` for parameters |
+| **Frontend** | React 19, TypeScript, CodeMirror 6, Tailwind CSS 4, Radix UI, shadcn-style components, lucide icons, sonner |
+
+### Go → JS API
+
+The WASM module exposes four functions to the browser:
+
+| Function | Purpose |
+|---|---|
+| `buildHTMLTemplate(code, paramsYAML, callback)` | Parse and execute an HTML Go template. |
+| `buildMJMLTemplate(code, paramsYAML, callback)` | Render MJML to HTML, then parse and execute the Go template. |
+| `analyzeTemplate(kind, code, paramsYAML)` | Parse the template with Go's AST to discover parameters and merge YAML values. |
+| `paramsJSONToYAML(valuesJSON)` | Convert Builder values back to YAML with `yaml.v3`. |
+
+```go
+func renderMarkdownHTML(markdown goldmark.Markdown, source string) (htmltemplate.HTML, error) {
+	var buf bytes.Buffer
+	if err := markdown.Convert([]byte(source), &buf); err != nil {
+		return "", fmt.Errorf("render markdown: %w", err)
+	}
+
+	//nolint:gosec // G203: goldmark escapes text, omits raw HTML and strips dangerous URLs.
+	return htmltemplate.HTML(buf.String()), nil
+}
+```
+
+## 📁 Project Structure
+
+```text
+.
+├── main.go            # JS/WASM bindings
+├── template.go        # Markdown, template builds, AST analysis, YAML conversion
+├── template_test.go   # Go unit tests
+├── src/
+│   ├── App.tsx        # Workspace layout, build logic, preview, drafts
+│   ├── components/
+│   │   ├── CodeEditor.tsx
+│   │   ├── ParamBuilder.tsx
+│   │   └── ui/        # shadcn-style primitives
+│   ├── lib/           # WASM wrappers, parameter helpers, utils
+│   └── defaults.ts    # Default HTML/MJML templates and YAML
+├── public/            # WASM binary, wasm_exec.js, favicon
+└── docs/              # Production build for GitHub Pages
+```
+
+## 📌 Notes
+
+- **100% client-side** — your templates and parameters never leave the browser.
+- **Safe Markdown by default** — raw HTML inside Markdown is omitted.
+- **Inline errors** — template syntax, YAML and build errors appear directly in the preview panel.
+- Only standard MJML components are supported; email-client quirks are not simulated.
+
+<div align="center">
+  <sub>Built with Go, WebAssembly and a lot of email HTML.</sub>
+</div>

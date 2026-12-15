@@ -2,11 +2,27 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/mjml-go-template-editor/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/mjml-go-template-editor/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MJML + Go Template Editor</title>
-    <script type="module" crossorigin src="/mjml-go-template-editor/assets/index-CsBou8XO.js"></script>
-    <link rel="stylesheet" crossorigin href="/mjml-go-template-editor/assets/index-GRUNgfmC.css">
+    <meta name="theme-color" content="#18181b" />
+    <meta
+      name="description"
+      content="Client-side HTML and MJML email template studio powered by Go templates and Markdown."
+    />
+    <title>Go Template Studio — HTML & MJML</title>
+    <script>
+      try {
+        var storedTheme = localStorage.getItem('go-template-studio:v2:theme');
+        var dark =
+          storedTheme === 'dark' ||
+          (storedTheme !== 'light' &&
+            storedTheme !== 'dark' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="/mjml-go-template-editor/assets/index-CriO4cil.js"></script>
+    <link rel="stylesheet" crossorigin href="/mjml-go-template-editor/assets/index-DGzp0IqK.css">
   </head>
   <body>
     <div id="root"></div>
