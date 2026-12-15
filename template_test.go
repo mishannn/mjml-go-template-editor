@@ -161,6 +161,34 @@ func TestAnalyzeTemplateVariablesAndPipelines(t *testing.T) {
 	}
 }
 
+func TestAnalyzeWithScalarFields(t *testing.T) {
+	code := `<title>{{ with .Title }}{{ . }}{{ else }}Default{{ end }}</title>
+{{- with .Title }}<h1>{{ . }}</h1>{{ end }}
+<div>{{ .Body }}</div>
+{{- with .ActionURL }}<a href="{{ . }}">{{ with $.ActionText }}{{ . }}{{ else }}More{{ end }}</a>{{ end }}`
+	res := decodeAnalysis(t, "html", code, "Title: Hello\nBody: World\nActionURL: https://example.com\nActionText: Open\n")
+	if res.TemplateError != "" {
+		t.Fatalf("unexpected template error: %s", res.TemplateError)
+	}
+	for _, name := range []string{"Title", "Body", "ActionURL", "ActionText"} {
+		field := findField(res.Fields, name)
+		if field == nil {
+			t.Fatalf("expected field %s, got %#v", name, res.Fields)
+		}
+		if field.Kind != "string" {
+			t.Fatalf("expected %s to be string, got %#v", name, field)
+		}
+	}
+}
+
+func TestAnalyzeWithObjectField(t *testing.T) {
+	res := decodeAnalysis(t, "html", `{{ with .User }}{{ .Name }}{{ end }}`, "User:\n  Name: Alex\n")
+	user := findField(res.Fields, "User")
+	if user == nil || user.Kind != "object" || findField(user.Fields, "Name") == nil {
+		t.Fatalf("expected object User.Name, got %#v", res.Fields)
+	}
+}
+
 func TestParamsJSONToYAML(t *testing.T) {
 	yamlText, err := paramsJSONToYAML(`{"Name":"Alex","Age":30,"Active":true,"Tags":["a","b"],"User":{"Email":"a@b.c"}}`)
 	if err != nil {

@@ -594,9 +594,6 @@ func (a *templateAnalyzer) walkWith(node *parse.WithNode, ctx *walkContext) {
 	bodyCtx := ctx.clone()
 	if resolved && !ctx.unknown {
 		bodyCtx.dot = valuePath
-		if valuePath != "" {
-			a.register(valuePath, "object")
-		}
 	} else {
 		bodyCtx.dot = ""
 		bodyCtx.unknown = true
